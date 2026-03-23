@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>에듀컨설팅 - 교육/컨설팅 결제</title>
+  <script src="https://js.tosspayments.com/v2/standard"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif; background: #f5f6f8; color: #333; }
+
+    /* 헤더 */
+    .header {
+      background: #fff; border-bottom: 1px solid #e5e7eb; padding: 20px 0;
+    }
+    .header-inner {
+      max-width: 1100px; margin: 0 auto; padding: 0 20px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .logo { font-size: 24px; font-weight: 800; color: #3182f6; }
+    .nav a { margin-left: 24px; text-decoration: none; color: #666; font-size: 15px; font-weight: 500; }
+    .nav a:hover { color: #3182f6; }
+    .nav a.active { color: #3182f6; font-weight: 700; }
+
+    /* 히어로 */
+    .hero {
+      background: linear-gradient(135deg, #3182f6 0%, #6366f1 100%);
+      color: #fff; text-align: center; padding: 60px 20px;
+    }
+    .hero h1 { font-size: 36px; margin-bottom: 12px; }
+    .hero p { font-size: 18px; opacity: 0.9; }
+
+    /* 컨텐츠 */
+    .container { max-width: 1100px; margin: 0 auto; padding: 40px 20px; }
+    .section-title { font-size: 26px; font-weight: 700; margin-bottom: 8px; text-align: center; }
+    .section-desc { text-align: center; color: #888; margin-bottom: 36px; font-size: 15px; }
+
+    /* 상품 카드 */
+    .products { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-bottom: 60px; }
+    .card {
+      background: #fff; border-radius: 16px; padding: 32px; box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      transition: transform 0.2s, box-shadow 0.2s; position: relative; overflow: hidden;
+    }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+    .badge {
+      display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .badge-single { background: #e8f4fd; color: #3182f6; }
+    .badge-sub { background: #f0e6ff; color: #7c3aed; }
+    .card h3 { font-size: 20px; margin-bottom: 8px; }
+    .card .desc { color: #888; font-size: 14px; line-height: 1.6; margin-bottom: 20px; min-height: 66px; }
+    .card .price { font-size: 28px; font-weight: 800; margin-bottom: 4px; }
+    .card .price-sub { font-size: 13px; color: #aaa; margin-bottom: 20px; }
+    .card .features { list-style: none; margin-bottom: 24px; }
+    .card .features li { padding: 6px 0; font-size: 14px; color: #555; }
+    .card .features li::before { content: "✓ "; color: #3182f6; font-weight: 700; }
+
+    .btn {
+      display: block; width: 100%; padding: 14px; border: none; border-radius: 12px;
+      font-size: 16px; font-weight: 700; cursor: pointer; transition: background 0.2s;
+    }
+    .btn-primary { background: #3182f6; color: #fff; }
+    .btn-primary:hover { background: #1b6de8; }
+    .btn-purple { background: #7c3aed; color: #fff; }
+    .btn-purple:hover { background: #6d28d9; }
+
+    /* 결과 모달 */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+      z-index: 100; align-items: center; justify-content: center;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal {
+      background: #fff; border-radius: 20px; padding: 40px; max-width: 480px; width: 90%;
+      text-align: center;
+    }
+    .modal .icon { font-size: 48px; margin-bottom: 16px; }
+    .modal h2 { font-size: 22px; margin-bottom: 12px; }
+    .modal .detail { background: #f8f9fa; border-radius: 12px; padding: 20px; text-align: left; margin: 20px 0; font-size: 14px; line-height: 2; }
+    .modal .detail span { color: #888; }
+    .modal .btn { max-width: 200px; margin: 0 auto; }
+
+    /* 푸터 */
+    .footer { text-align: center; padding: 40px 20px; color: #aaa; font-size: 13px; border-top: 1px solid #e5e7eb; margin-top: 40px; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="logo">EduConsult</div>
+    <div class="nav">
+      <a href="#single" class="active">단건 결제</a>
+      <a href="#subscription">구독 결제</a>
+      <a href="/history.html">결제 내역</a>
+    </div>
+  </div>
+</div>
+
+<div class="hero">
+  <h1>교육 & 컨설팅 서비스</h1>
+  <p>전문가와 함께하는 맞춤형 교육 프로그램을 만나보세요</p>
+</div>
+
+<div class="container">
+
+  <!-- 단건 결제 상품 -->
+  <div id="single">
+    <h2 class="section-title">단건 결제 상품</h2>
+    <p class="section-desc">1회성 교육 프로그램 및 컨설팅 서비스</p>
+    <div class="products">
+
+      <div class="card">
+        <span class="badge badge-single">단건 결제</span>
+        <h3>비즈니스 전략 워크숍</h3>
+        <p class="desc">현업 전문가가 진행하는 1일 집중 비즈니스 전략 수립 워크숍입니다.</p>
+        <div class="price">150원</div>
+        <div class="price-sub">1회 결제</div>
+        <ul class="features">
+          <li>8시간 집중 교육</li>
+          <li>실습 자료 제공</li>
+          <li>수료증 발급</li>
+        </ul>
+        <button class="btn btn-primary" onclick="requestPayment('workshop-strategy', '비즈니스 전략 워크숍', 150)">결제하기</button>
+      </div>
+
+      <div class="card">
+        <span class="badge badge-single">단건 결제</span>
+        <h3>1:1 경영 컨설팅</h3>
+        <p class="desc">사업 분석 및 성장 전략을 위한 전문 컨설턴트 1:1 세션입니다.</p>
+        <div class="price">300원</div>
+        <div class="price-sub">1회 결제</div>
+        <ul class="features">
+          <li>2시간 1:1 컨설팅</li>
+          <li>사업 진단 리포트</li>
+          <li>후속 이메일 상담 1회</li>
+        </ul>
+        <button class="btn btn-primary" onclick="requestPayment('consult-11', '1:1 경영 컨설팅', 300)">결제하기</button>
+      </div>
+
+      <div class="card">
+        <span class="badge badge-single">단건 결제</span>
+        <h3>데이터 분석 부트캠프</h3>
+        <p class="desc">Python과 SQL을 활용한 3일 집중 데이터 분석 부트캠프입니다.</p>
+        <div class="price">500원</div>
+        <div class="price-sub">1회 결제</div>
+        <ul class="features">
+          <li>3일(24시간) 교육</li>
+          <li>실습 환경 제공</li>
+          <li>포트폴리오 프로젝트</li>
+        </ul>
+        <button class="btn btn-primary" onclick="requestPayment('bootcamp-data', '데이터 분석 부트캠프', 500)">결제하기</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 구독 결제 상품 -->
+  <div id="subscription">
+    <h2 class="section-title">구독 결제 상품</h2>
+    <p class="section-desc">매월 자동 결제되는 정기 교육 프로그램</p>
+    <div class="products">
+
+      <div class="card">
+        <span class="badge badge-sub">월 구독</span>
+        <h3>베이직 플랜</h3>
+        <p class="desc">온라인 강의 무제한 수강과 월간 Q&A 세션을 제공합니다.</p>
+        <div class="price">49원</div>
+        <div class="price-sub">/월 (자동 갱신)</div>
+        <ul class="features">
+          <li>온라인 강의 무제한</li>
+          <li>월 1회 그룹 Q&A</li>
+          <li>학습 자료 다운로드</li>
+        </ul>
+        <button class="btn btn-purple" onclick="requestBilling('sub-basic', '베이직 플랜 월 구독', 49)">구독하기</button>
+      </div>
+
+      <div class="card">
+        <span class="badge badge-sub">월 구독</span>
+        <h3>프로 플랜</h3>
+        <p class="desc">베이직 혜택 + 월 2회 1:1 멘토링 세션이 포함됩니다.</p>
+        <div class="price">129원</div>
+        <div class="price-sub">/월 (자동 갱신)</div>
+        <ul class="features">
+          <li>온라인 강의 무제한</li>
+          <li>월 2회 1:1 멘토링</li>
+          <li>전용 슬랙 채널 입장</li>
+        </ul>
+        <button class="btn btn-purple" onclick="requestBilling('sub-pro', '프로 플랜 월 구독', 129)">구독하기</button>
+      </div>
+
+      <div class="card">
+        <span class="badge badge-sub">월 구독</span>
+        <h3>엔터프라이즈 플랜</h3>
+        <p class="desc">팀 단위 교육 및 전담 컨설팅이 포함된 프리미엄 플랜입니다.</p>
+        <div class="price">390원</div>
+        <div class="price-sub">/월 (자동 갱신)</div>
+        <ul class="features">
+          <li>팀원 5명 계정 포함</li>
+          <li>주 1회 전담 컨설팅</li>
+          <li>맞춤형 교육 커리큘럼</li>
+        </ul>
+        <button class="btn btn-purple" onclick="requestBilling('sub-enterprise', '엔터프라이즈 플랜 월 구독', 390)">구독하기</button>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- 결과 모달 -->
+<div class="modal-overlay" id="resultModal">
+  <div class="modal">
+    <div class="icon" id="modalIcon"></div>
+    <h2 id="modalTitle"></h2>
+    <div class="detail" id="modalDetail"></div>
+    <button class="btn btn-primary" onclick="closeModal()">확인</button>
+  </div>
+</div>
+
+<div class="footer">
+  <p>본 페이지는 토스 페이먼츠 테스트 환경입니다. 실제 결제가 이루어지지 않습니다.</p>
+  <p style="margin-top:8px;">© 2026 EduConsult. 테스트 목적으로 제작됨.</p>
+</div>
+
+<script>
+let tossPayments = null;
+let payment = null;
+let billingWidget = null;
+
+async function initToss() {
+  const res = await fetch("/api/config");
+  const { clientKey } = await res.json();
+  tossPayments = TossPayments(clientKey);
+  payment = tossPayments.payment({ customerKey: generateCustomerKey() });
+}
+
+function generateCustomerKey() {
+  let key = localStorage.getItem("customerKey");
+  if (!key) {
+    key = "cust_" + crypto.randomUUID().replace(/-/g, "").slice(0, 20);
+    localStorage.setItem("customerKey", key);
+  }
+  return key;
+}
+
+function generateOrderId(prefix) {
+  const now = new Date();
+  const ts = now.getFullYear().toString() +
+    String(now.getMonth() + 1).padStart(2, "0") +
+    String(now.getDate()).padStart(2, "0") +
+    String(now.getHours()).padStart(2, "0") +
+    String(now.getMinutes()).padStart(2, "0") +
+    String(now.getSeconds()).padStart(2, "0");
+  const rand = Math.random().toString(36).slice(2, 8);
+  return `${prefix}-${ts}-${rand}`;
+}
+
+// 단건 결제 요청
+async function requestPayment(productId, productName, amount) {
+  if (!payment) await initToss();
+
+  const orderId = generateOrderId(productId);
+
+  await payment.requestPayment({
+    method: "CARD",
+    amount: { currency: "KRW", value: amount },
+    orderId: orderId,
+    orderName: productName,
+    successUrl: window.location.origin + `/success.html?type=payment`,
+    failUrl: window.location.origin + `/fail.html`,
+  });
+}
+
+// 구독 결제 (빌링키 발급) 요청
+async function requestBilling(productId, productName, amount) {
+  if (!payment) await initToss();
+
+  const orderId = generateOrderId(productId);
+
+  await payment.requestBillingAuth({
+    method: "CARD",
+    successUrl: window.location.origin + `/success.html?type=billing&orderId=${orderId}&orderName=${encodeURIComponent(productName)}&amount=${amount}`,
+    failUrl: window.location.origin + `/fail.html`,
+    customerEmail: "test@example.com",
+    customerName: "테스트 사용자",
+  });
+}
+
+function showModal(icon, title, detail) {
+  document.getElementById("modalIcon").textContent = icon;
+  document.getElementById("modalTitle").textContent = title;
+  document.getElementById("modalDetail").innerHTML = detail;
+  document.getElementById("resultModal").classList.add("show");
+}
+
+function closeModal() {
+  document.getElementById("resultModal").classList.remove("show");
+}
+
+initToss();
+</script>
+
+</body>
+</html>

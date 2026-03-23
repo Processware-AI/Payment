@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>결제 내역</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif; background: #f5f6f8; color: #333; }
+
+    .header { background: #fff; border-bottom: 1px solid #e5e7eb; padding: 20px 0; }
+    .header-inner {
+      max-width: 1100px; margin: 0 auto; padding: 0 20px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .logo { font-size: 24px; font-weight: 800; color: #3182f6; text-decoration: none; }
+    .nav a { margin-left: 24px; text-decoration: none; color: #666; font-size: 15px; font-weight: 500; }
+    .nav a:hover { color: #3182f6; }
+    .nav a.active { color: #3182f6; font-weight: 700; }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 40px 20px; }
+    .page-title { font-size: 26px; font-weight: 700; margin-bottom: 8px; }
+    .page-desc { color: #888; margin-bottom: 24px; font-size: 15px; }
+
+    .filters { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+    .filter-btn {
+      padding: 8px 20px; border: 1px solid #e5e7eb; border-radius: 20px;
+      background: #fff; font-size: 14px; cursor: pointer; font-weight: 500; color: #555;
+    }
+    .filter-btn.active { background: #3182f6; color: #fff; border-color: #3182f6; }
+
+    .empty { text-align: center; padding: 80px 20px; color: #aaa; font-size: 16px; }
+
+    .history-list { display: flex; flex-direction: column; gap: 12px; }
+
+    .history-item {
+      background: #fff; border-radius: 14px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      display: flex; align-items: center; gap: 20px;
+    }
+    .history-item .status-icon {
+      width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 22px; flex-shrink: 0;
+    }
+    .status-success { background: #ecfdf5; }
+    .status-fail { background: #fef2f2; }
+    .status-cancelled { background: #fffbeb; }
+
+    .history-item .info { flex: 1; min-width: 0; }
+    .history-item .info .name { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+    .history-item .info .meta { font-size: 13px; color: #999; }
+    .history-item .info .meta .tag {
+      display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; margin-right: 6px;
+    }
+    .tag-payment { background: #e8f4fd; color: #3182f6; }
+    .tag-billing { background: #f0e6ff; color: #7c3aed; }
+
+    .history-item .amount-col { text-align: right; flex-shrink: 0; }
+    .history-item .amount-col .amount { font-size: 18px; font-weight: 700; }
+    .history-item .amount-col .amount.success { color: #333; }
+    .history-item .amount-col .amount.fail { color: #ef4444; }
+    .history-item .amount-col .amount.cancelled { color: #f59e0b; text-decoration: line-through; }
+    .history-item .amount-col .date { font-size: 12px; color: #aaa; margin-top: 4px; }
+
+    .error-msg { font-size: 12px; color: #ef4444; margin-top: 4px; }
+    .cancel-info { font-size: 12px; color: #f59e0b; margin-top: 4px; }
+
+    .btn-cancel {
+      padding: 8px 16px; border: 1px solid #ef4444; border-radius: 8px;
+      background: #fff; color: #ef4444; font-size: 13px; font-weight: 600;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .btn-cancel:hover { background: #fef2f2; }
+
+    /* 취소 모달 */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+      z-index: 100; align-items: center; justify-content: center;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal { background: #fff; border-radius: 20px; padding: 36px; max-width: 420px; width: 90%; }
+    .modal h2 { font-size: 20px; margin-bottom: 16px; }
+    .modal .modal-info {
+      background: #f8f9fa; border-radius: 10px; padding: 16px; font-size: 14px; line-height: 1.8; margin-bottom: 16px;
+    }
+    .modal .modal-info span { color: #888; display: inline-block; min-width: 80px; }
+    .modal textarea {
+      width: 100%; padding: 12px; border: 1px solid #e5e7eb; border-radius: 10px;
+      font-size: 14px; resize: vertical; min-height: 60px; margin-bottom: 16px; font-family: inherit;
+    }
+    .modal .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+    .modal .modal-actions button {
+      padding: 10px 24px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; border: none;
+    }
+    .btn-modal-close { background: #f3f4f6; color: #555; }
+    .btn-modal-confirm { background: #ef4444; color: #fff; }
+    .btn-modal-confirm:hover { background: #dc2626; }
+    .btn-modal-confirm:disabled { background: #fca5a5; cursor: not-allowed; }
+    .modal .modal-error { color: #ef4444; font-size: 13px; margin-bottom: 12px; display: none; }
+
+    .footer { text-align: center; padding: 40px 20px; color: #aaa; font-size: 13px; border-top: 1px solid #e5e7eb; margin-top: 40px; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <a class="logo" href="/">EduConsult</a>
+    <div class="nav">
+      <a href="/">단건 결제</a>
+      <a href="/#subscription">구독 결제</a>
+      <a href="/history.html" class="active">결제 내역</a>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <h1 class="page-title">결제 내역</h1>
+  <p class="page-desc">모든 결제 성공/실패 기록을 확인할 수 있습니다.</p>
+
+  <div class="filters">
+    <button class="filter-btn active" data-filter="all">전체</button>
+    <button class="filter-btn" data-filter="success">성공</button>
+    <button class="filter-btn" data-filter="fail">실패</button>
+    <button class="filter-btn" data-filter="cancelled">취소</button>
+    <button class="filter-btn" data-filter="payment">단건 결제</button>
+    <button class="filter-btn" data-filter="billing">구독 결제</button>
+  </div>
+
+  <div id="historyList" class="history-list"></div>
+</div>
+
+<!-- 취소 모달 -->
+<div class="modal-overlay" id="cancelModal">
+  <div class="modal">
+    <h2 id="cancelModalTitle">결제 취소</h2>
+    <div class="modal-info" id="cancelModalInfo"></div>
+    <textarea id="cancelReason" placeholder="취소 사유를 입력해주세요 (선택)"></textarea>
+    <div class="modal-error" id="cancelError"></div>
+    <div class="modal-actions">
+      <button class="btn-modal-close" onclick="closeCancelModal()">닫기</button>
+      <button class="btn-modal-confirm" id="cancelConfirmBtn" onclick="confirmCancel()">취소 요청</button>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <p>본 페이지는 토스 페이먼츠 테스트 환경입니다. 실제 결제가 이루어지지 않습니다.</p>
+  <p style="margin-top:8px;">&copy; 2026 EduConsult. 테스트 목적으로 제작됨.</p>
+</div>
+
+<script>
+let allHistory = [];
+let currentFilter = "all";
+let cancelTarget = null;
+
+async function loadHistory() {
+  const res = await fetch("/api/payments/history");
+  allHistory = await res.json();
+  render();
+}
+
+function render() {
+  const list = document.getElementById("historyList");
+  const filtered = allHistory.filter(item => {
+    if (currentFilter === "all") return true;
+    if (currentFilter === "success" || currentFilter === "fail" || currentFilter === "cancelled")
+      return item.status === currentFilter;
+    return item.type === currentFilter;
+  });
+
+  if (filtered.length === 0) {
+    list.innerHTML = '<div class="empty">결제 내역이 없습니다.</div>';
+    return;
+  }
+
+  list.innerHTML = filtered.map((item, idx) => {
+    const isCancelled = item.status === "cancelled";
+    const isSuccess = item.status === "success";
+    const isFail = item.status === "fail";
+
+    let icon, statusClass, amountClass, amountPrefix;
+    if (isCancelled) {
+      icon = "&#x1F6AB;"; statusClass = "status-cancelled"; amountClass = "cancelled"; amountPrefix = "";
+    } else if (isSuccess) {
+      icon = "&#x2705;"; statusClass = "status-success"; amountClass = "success"; amountPrefix = "";
+    } else {
+      icon = "&#x274C;"; statusClass = "status-fail"; amountClass = "fail"; amountPrefix = "-";
+    }
+
+    const tagClass = item.type === "billing" ? "tag-billing" : "tag-payment";
+    const tagLabel = item.type === "billing" ? "구독" : "단건";
+    const name = item.orderName || item.orderId || "-";
+    const amount = item.amount != null ? Number(item.amount).toLocaleString() + "원" : "-";
+    const dateStr = item.approvedAt
+      ? new Date(item.approvedAt).toLocaleString("ko-KR")
+      : new Date(item.timestamp).toLocaleString("ko-KR");
+
+    let extraLine = "";
+    if (isFail && item.message) {
+      extraLine = `<div class="error-msg">[${escapeHtml(item.code || "ERROR")}] ${escapeHtml(item.message)}</div>`;
+    } else if (isCancelled) {
+      extraLine = `<div class="cancel-info">취소됨${item.cancelReason ? " - " + escapeHtml(item.cancelReason) : ""}</div>`;
+    }
+
+    const cancelBtn = isSuccess && item.paymentKey
+      ? `<button class="btn-cancel" onclick="openCancelModal(${idx})">결제 취소</button>`
+      : "";
+
+    return `
+      <div class="history-item">
+        <div class="status-icon ${statusClass}">${icon}</div>
+        <div class="info">
+          <div class="name">${escapeHtml(name)}</div>
+          <div class="meta">
+            <span class="tag ${tagClass}">${tagLabel}</span>
+            ${item.method ? escapeHtml(item.method) + " &middot; " : ""}
+            ${item.orderId ? escapeHtml(item.orderId) : ""}
+          </div>
+          ${extraLine}
+        </div>
+        <div class="amount-col">
+          <div class="amount ${amountClass}">${amountPrefix}${amount}</div>
+          <div class="date">${dateStr}</div>
+        </div>
+        ${cancelBtn}
+      </div>
+    `;
+  }).join("");
+}
+
+function openCancelModal(idx) {
+  cancelTarget = allHistory[idx];
+  const typeLabel = cancelTarget.type === "billing" ? "구독 결제" : "단건 결제";
+  document.getElementById("cancelModalTitle").textContent = typeLabel + " 취소";
+  document.getElementById("cancelModalInfo").innerHTML = `
+    <span>상품명</span> ${escapeHtml(cancelTarget.orderName || "-")}<br/>
+    <span>주문번호</span> ${escapeHtml(cancelTarget.orderId || "-")}<br/>
+    <span>결제금액</span> ${Number(cancelTarget.amount).toLocaleString()}원
+  `;
+  document.getElementById("cancelReason").value = "";
+  document.getElementById("cancelError").style.display = "none";
+  document.getElementById("cancelConfirmBtn").disabled = false;
+  document.getElementById("cancelModal").classList.add("show");
+}
+
+function closeCancelModal() {
+  document.getElementById("cancelModal").classList.remove("show");
+  cancelTarget = null;
+}
+
+async function confirmCancel() {
+  if (!cancelTarget) return;
+  const btn = document.getElementById("cancelConfirmBtn");
+  btn.disabled = true;
+  btn.textContent = "처리 중...";
+
+  const reason = document.getElementById("cancelReason").value.trim() || "고객 요청에 의한 취소";
+
+  try {
+    const res = await fetch("/api/payments/cancel", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ paymentKey: cancelTarget.paymentKey, cancelReason: reason }),
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      document.getElementById("cancelError").textContent = `[${data.code || "ERROR"}] ${data.message || "취소 실패"}`;
+      document.getElementById("cancelError").style.display = "block";
+      btn.disabled = false;
+      btn.textContent = "취소 요청";
+      return;
+    }
+
+    closeCancelModal();
+    await loadHistory();
+  } catch (e) {
+    document.getElementById("cancelError").textContent = "네트워크 오류가 발생했습니다.";
+    document.getElementById("cancelError").style.display = "block";
+    btn.disabled = false;
+    btn.textContent = "취소 요청";
+  }
+}
+
+function escapeHtml(str) {
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+document.querySelectorAll(".filter-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentFilter = btn.dataset.filter;
+    render();
+  });
+});
+
+loadHistory();
+</script>
+
+</body>
+</html>

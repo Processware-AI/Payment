@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>결제 실패</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif; background: #f5f6f8; color: #333; display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+    .card { background: #fff; border-radius: 20px; padding: 48px; max-width: 480px; width: 90%; text-align: center; box-shadow: 0 4px 24px rgba(0,0,0,0.08); }
+    .icon { font-size: 56px; margin-bottom: 16px; }
+    h1 { font-size: 24px; margin-bottom: 12px; color: #ef4444; }
+    .msg { color: #888; margin-bottom: 24px; font-size: 15px; }
+    .detail { background: #fef2f2; border-radius: 12px; padding: 20px; text-align: left; margin: 24px 0; font-size: 14px; line-height: 2; }
+    .detail span { color: #888; display: inline-block; min-width: 90px; }
+    .btn { display: inline-block; padding: 14px 40px; background: #3182f6; color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; text-decoration: none; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="icon">❌</div>
+  <h1>결제 실패</h1>
+  <p class="msg">결제가 완료되지 않았습니다.</p>
+  <div class="detail" id="detail"></div>
+  <a href="/" class="btn">홈으로 돌아가기</a>
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+document.getElementById("detail").innerHTML = `
+  <span>에러코드</span> ${params.get("code") || "UNKNOWN"}<br/>
+  <span>메시지</span> ${params.get("message") || "사용자가 결제를 취소했거나 오류가 발생했습니다."}
+`;
+</script>
+
+</body>
+</html>
