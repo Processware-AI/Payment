@@ -31,5 +31,23 @@ export async function onRequestPost(context) {
   });
 
   const payData = await payResponse.json();
+
+  // KV에 결제 내역 저장
+  const history = JSON.parse(await context.env.PAYMENT_STORE.get("history") || "[]");
+  history.push({
+    type: "billing",
+    status: payResponse.ok ? "success" : "fail",
+    paymentKey: payData.paymentKey || null,
+    orderId: payData.orderId || orderId,
+    orderName: payData.orderName || orderName,
+    amount: payData.totalAmount || amount,
+    method: payData.method || null,
+    code: payData.code || null,
+    message: payData.message || null,
+    approvedAt: payData.approvedAt || null,
+    timestamp: new Date().toISOString(),
+  });
+  await context.env.PAYMENT_STORE.put("history", JSON.stringify(history));
+
   return Response.json(payData, { status: payResponse.status });
 }
